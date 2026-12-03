@@ -8800,7 +8800,7 @@ var ADV_PATCH = {
     },
     Masquerain: {
         types: ['Bug', 'Flying'],
-        bs: { hp: 70, at: 60, df: 62, sa: 100, sd: 82, sp: 85 },
+        bs: { hp: 70, at: 60, df: 62, sa: 100, sd: 82, sp: 80 },
         weightkg: 3.6,
         abilities: { 0: 'Intimidate' }
     },
