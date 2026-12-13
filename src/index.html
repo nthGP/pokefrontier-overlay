@@ -2032,7 +2032,7 @@ function applyBattleEvents(events, replay) {
 // One event's effect on the overlay. Returns whether anything changed.
 function applyEvent(e, results) {
     let changed = false;
-    if (['mySentOut', 'boost', 'clearBoosts'].includes(e.type)) { calcFollow(e); return true; }
+    if (['mySentOut', 'boost', 'clearBoosts', 'statsRestored'].includes(e.type)) { calcFollow(e); return true; }
     if (e.type === 'challenge') {
         const opp = e.trainers || [{ name: e.trainer, index: e.index }];
         auto.battle = { index: e.index, trainer: opp.map(o => o.name).join(' & '), indexes: opp.map(o => o.index), names: opp.map(o => o.name), started: false };
@@ -2649,14 +2649,19 @@ function calcFollow(e) {
         if (i >= 0) state.calc = { ...c, mine: i, lastIn: 'mine', boosts: { ...c.boosts, mine: {} }, hp: { ...c.hp, mine: 100 }, sel: null };
     } else if (e.type === 'clearBoosts') {
         state.calc = { ...c, boosts: { mine: {}, foe: {} } };
-    } else if (e.type === 'boost') {
+    } else if (e.type === 'boost' || e.type === 'statsRestored') {
         const side = e.foe ? 'foe' : 'mine';
         const sides = calcSides();
         const names = e.foe ? [sides.pick && sides.pick.species] : [sides.mine && sides.mine.nickname, sides.mine && sides.mine.species];
         // "Your team's Attack fell!" (a foe's Intimidate) hits whoever we have out
         if (!names.some(n => n && norm(n) === norm(e.name)) && !(!e.foe && e.name === 'Your team')) return;
         const b = { ...c.boosts[side] };
-        for (const k of e.stats) b[k] = Math.max(-6, Math.min(6, e.set != null ? e.set : (b[k] || 0) + e.by));
+        if (e.type === 'statsRestored') {
+            // White Herb: every lowered stat back to 0, raised ones stay
+            for (const k of Object.keys(b)) if (b[k] < 0) b[k] = 0;
+        } else {
+            for (const k of e.stats) b[k] = Math.max(-6, Math.min(6, e.set != null ? e.set : (b[k] || 0) + e.by));
+        }
         state.calc = { ...c, boosts: { ...c.boosts, [side]: b } };
     }
 }

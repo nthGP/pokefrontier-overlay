@@ -61,6 +61,12 @@ PATCHES = [
     # Luster Purge is 95 BP in PokeMMO too (Gen 9 value; Gen 5 data has 70). Confirmed in-game by the user, 2026-11-23.
     ("""    'Luster Purge': { bp: 70, type: 'Psychic' },""",
      """    'Luster Purge': { bp: 95, type: 'Psychic' },"""),
+    # Masquerain: PokeMMO base Speed is 80 (the fork's Gen 3-5 entry has 85). Battle 954, 2026-12-03.
+    ("""        bs: { hp: 70, at: 60, df: 62, sa: 100, sd: 82, sp: 85 },""",
+     """        bs: { hp: 70, at: 60, df: 62, sa: 100, sd: 82, sp: 80 },"""),
+    # Cresselia: PokeMMO has the Gen 9 nerf, 110 Def / 120 SpD (Gen 4-5 data: 120 / 130). Checked in game by the user, 2026-12-10.
+    ("""        bs: { hp: 120, at: 70, df: 120, sa: 75, sd: 130, sp: 85 },""",
+     """        bs: { hp: 120, at: 70, df: 110, sa: 75, sd: 120, sp: 85 },"""),
 ]
 for old, new in PATCHES:
     assert bundle.count(old) == 1, 'PokeMMO patch no longer matches: ' + old.splitlines()[0]
