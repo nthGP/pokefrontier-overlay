@@ -2612,12 +2612,20 @@ function wireCalc() {
         if (d.sflag) { const [side, k] = d.sflag.split('.'); const sd = c().sides || {}; return set({ sides: { ...sd, [side]: { ...(sd[side] || {}), [k]: t.checked } } }); }
         if (d.spikes) { const sd = c().sides || {}; return set({ sides: { ...sd, [d.spikes]: { ...(sd[d.spikes] || {}), spikes: +t.value } } }); }
         const f = d.cfield;
-        if (f === 'mine') return set({ mine: +t.value, lastIn: 'mine', boosts: { ...c().boosts, mine: {} }, hp: { ...c().hp, mine: 100 }, sel: null });
-        if (f === 'foe') return set({ foe: +t.value, lastIn: 'foe', boosts: { ...c().boosts, foe: {} }, hp: { ...c().hp, foe: 100 }, sel: null });
-        if (f === 'foeSet') { const pick = state.picks[c().foe] || state.picks[0]; return set({ foeSets: { ...(c().foeSets || {}), [pick.species]: +t.value }, sel: null }); }
+        if (f === 'mine') return set({ mine: +t.value, lastIn: 'mine', boosts: { ...c().boosts, mine: {} }, hp: { ...c().hp, mine: 100 }, sel: keepSel('mine') });
+        if (f === 'foe') return set({ foe: +t.value, lastIn: 'foe', boosts: { ...c().boosts, foe: {} }, hp: { ...c().hp, foe: 100 }, sel: keepSel('foe') });
+        if (f === 'foeSet') { const pick = state.picks[c().foe] || state.picks[0]; return set({ foeSets: { ...(c().foeSets || {}), [pick.species]: +t.value }, sel: keepSel('foe') }); }
         if (f === 'weather') return set({ weather: t.value, weatherFor: pairKey(calcSides()) });
         if (f === 'gravity') return set({ gravity: t.checked });
     });
+}
+
+// When one side of the calc changes (another Pokémon or another set), keep a move the user picked on the other side.
+// Before, every change reset the pick and the calc jumped to the strongest move, so after switching the foe's set
+// it showed that move's damage, not the move the user was looking at (user, 2026-12-13: Swift vs Shadow Ball on Shuckle).
+function keepSel(changed) {
+    const s = state.calc.sel;
+    return s && s.side !== changed ? s : null;
 }
 
 // Ctrl+click: put an opponent's set or one of your Pokémon in the calc
@@ -2626,13 +2634,13 @@ function calcPickFoe(slot, setId) {
     if (!pick) return;
     const same = state.calc.foe === slot;
     state.calc = { ...state.calc, foe: slot, ...(same ? {} : { lastIn: 'foe' }), foeSets: { ...(state.calc.foeSets || {}), [pick.species]: setId },
-                   ...(same ? {} : { boosts: { ...state.calc.boosts, foe: {} }, hp: { ...state.calc.hp, foe: 100 } }), sel: null, };
+                   ...(same ? {} : { boosts: { ...state.calc.boosts, foe: {} }, hp: { ...state.calc.hp, foe: 100 } }), sel: keepSel('foe') };
     state.showCalc = true;
     commit();
 }
 function calcPickMine(i) {
     const same = state.calc.mine === i;
-    state.calc = { ...state.calc, mine: i, ...(same ? {} : { lastIn: 'mine', boosts: { ...state.calc.boosts, mine: {} }, hp: { ...state.calc.hp, mine: 100 } }), sel: null };
+    state.calc = { ...state.calc, mine: i, ...(same ? {} : { lastIn: 'mine', boosts: { ...state.calc.boosts, mine: {} }, hp: { ...state.calc.hp, mine: 100 } }), sel: keepSel('mine') };
     state.showCalc = true;
     commit();
 }
@@ -2642,11 +2650,11 @@ function calcFollow(e) {
     const c = state.calc;
     if (e.type === 'foeSentOut') {
         const i = state.picks.findIndex(p => p.species === dataSpecies(e.species[0]));
-        if (i >= 0) state.calc = { ...c, foe: i, lastIn: 'foe', boosts: { ...c.boosts, foe: {} }, hp: { ...c.hp, foe: 100 }, sel: null };
+        if (i >= 0) state.calc = { ...c, foe: i, lastIn: 'foe', boosts: { ...c.boosts, foe: {} }, hp: { ...c.hp, foe: 100 }, sel: keepSel('foe') };
     } else if (e.type === 'mySentOut') {
         const team = resolveTeam();
         const i = team.findIndex(m => e.names.some(n => norm(n) === norm(m.nickname) || norm(n) === norm(m.species)));
-        if (i >= 0) state.calc = { ...c, mine: i, lastIn: 'mine', boosts: { ...c.boosts, mine: {} }, hp: { ...c.hp, mine: 100 }, sel: null };
+        if (i >= 0) state.calc = { ...c, mine: i, lastIn: 'mine', boosts: { ...c.boosts, mine: {} }, hp: { ...c.hp, mine: 100 }, sel: keepSel('mine') };
     } else if (e.type === 'clearBoosts') {
         state.calc = { ...c, boosts: { mine: {}, foe: {} } };
     } else if (e.type === 'boost' || e.type === 'statsRestored') {
