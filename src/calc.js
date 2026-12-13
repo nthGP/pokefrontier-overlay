@@ -1819,8 +1819,8 @@ var ADV_PATCH = {
     'Ice Ball': { bp: 30, type: 'Ice', makesContact: true },
     'Sheer Cold': { bp: 0, type: 'Ice' },
     Howl: { bp: 0, category: 'Status', type: 'Normal' },
-    'Luster Purge': { bp: 70, type: 'Psychic' },
-    'Mist Ball': { bp: 70, type: 'Psychic' },
+    'Luster Purge': { bp: 95, type: 'Psychic' },
+    'Mist Ball': { bp: 95, type: 'Psychic' },
     'Psycho Boost': { bp: 140, type: 'Psychic', self: { boosts: { spa: -2 } } },
     Refresh: { bp: 0, category: 'Status', type: 'Normal' },
     'Signal Beam': { bp: 75, type: 'Bug' },
@@ -8800,7 +8800,7 @@ var ADV_PATCH = {
     },
     Masquerain: {
         types: ['Bug', 'Flying'],
-        bs: { hp: 70, at: 60, df: 62, sa: 100, sd: 82, sp: 85 },
+        bs: { hp: 70, at: 60, df: 62, sa: 100, sd: 82, sp: 80 },
         weightkg: 3.6,
         abilities: { 0: 'Intimidate' }
     },
@@ -9604,7 +9604,7 @@ var DPP_PATCH = {
     },
     Cresselia: {
         types: ['Psychic'],
-        bs: { hp: 120, at: 70, df: 120, sa: 75, sd: 130, sp: 85 },
+        bs: { hp: 120, at: 70, df: 110, sa: 75, sd: 120, sp: 85 },
         weightkg: 85.6,
         abilities: { 0: 'Levitate' }
     },

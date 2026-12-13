@@ -21,6 +21,9 @@
 //   { type: 'boost', foe: false, name: 'Skarmory', stats: ['atk', 'def'], by: 1 }
 //   { type: 'boost', foe: true, name: 'Marowak', stats: ['atk'], set: 6 }   (Belly Drum)
 //   { type: 'clearBoosts' }   (Haze)
+//   { type: 'statsRestored', foe: true, name: 'Flygon' }   (White Herb: "The foe's Flygon restored its status using its
+//                                                           ꌆWhite Herb (DEF)!" right after Draco Meteor's drop; every
+//                                                           lowered stat goes back to 0. The foeItem event comes too)
 //   { type: 'turn', n: 3 }                                   ("Turn 3 started!")
 //   { type: 'myMove', move: 'Toxic', hits: [{ name: 'Dugtrio', pct: 99 }] }
 //                                                            (your side used a move; name can be a nickname. hits: the
@@ -202,6 +205,11 @@
                         events.push({ type: 'itemNoOwner', item: it, move: r[1].trim() });       // Gems: whoever used that move
                     }
                 }
+            }
+            // White Herb undoes the stat drops it just cured (Draco Meteor, Overheat, Close Combat, Intimidate...).
+            // Same wording on both sides, without "The foe's" for ours; Mental Herb's text is different.
+            if ((r = m.match(/^(The foe's )?(.+?) restored its status using its (.+?)!$/)) && /White Herb/.test(r[3])) {
+                events.push({ type: 'statsRestored', foe: !!r[1], name: monName(r[2]) });
             }
             // A status line can also carry its cause ("was burned by ꈆFlame Orb"), so it's checked on its own
             if ((r = m.match(/^The foe's (.+?) (was badly poisoned|was poisoned|was burned|is paralyzed|was paralyzed|fell asleep|was frozen)/))) {

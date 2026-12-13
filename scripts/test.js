@@ -241,4 +241,20 @@ test('Explosion: a Gem text after "fainted!" is that Pokémon\'s Gem, not "no Ge
     assert(!facts.some(f => (f.noItem || []).includes('Normal Gem')));
 });
 
+// ---------------------------------------------------------------- White Herb after Draco Meteor (2026-12-13)
+test('White Herb undoes the Draco Meteor drop (foe, with glyph and tag)', () => {
+    const ev = B.parse([L('2:10:00', "The foe's [#ff8a00]Flygon[#] used [#ff8a00]Draco Meteor[#]!"),
+                        L('2:10:01', "The foe's [#ff8a00]Flygon[#]'s Special Attack harshly fell!"),
+                        L('2:10:02', "The foe's [#ff8a00]Flygon[#] restored its status using its [#ff8a00]ꌆWhite Herb (DEF)[#]!")]);
+    assert.deepStrictEqual(ev[1], { type: 'boost', foe: true, name: 'Flygon', stats: ['spa'], by: -2 });
+    assert(ev.some(e => e.type === 'foeItem' && e.species === 'Flygon' && e.item === 'White Herb'));
+    assert(ev.some(e => e.type === 'statsRestored' && e.foe === true && e.name === 'Flygon'));
+});
+test('White Herb without the glyph, and on our side', () => {
+    const ev = B.parse([L('2:11:00', "The foe's [#ff8a00]Kingdra[#] restored its status using its [#ff8a00]White Herb[#]!"),
+                        L('2:11:01', '[#ff8a00]Alpha Salamence[#] restored its status using its ꌆWhite Herb (DEF)!')]);
+    assert.deepStrictEqual(ev.filter(e => e.type === 'statsRestored'),
+        [{ type: 'statsRestored', foe: true, name: 'Kingdra' }, { type: 'statsRestored', foe: false, name: 'Salamence' }]);
+});
+
 console.log(`\n${n} passed`);
