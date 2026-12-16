@@ -163,4 +163,4 @@ engine built into Windows and shows `src/index.html`. All the features are in th
 Building locally needs [Node.js](https://nodejs.org) and [Rust](https://rustup.rs): `npm install`, then `npm run dev`
 (opens the app) or `npm run build` (makes the installer in `src-tauri/target/release/bundle/nsis/`).
 
-Fan-made tool, not affiliated with PokeMMO. Pokémon is © Nintendo, Creatures and Game Freak. Pokémon sprites from veekun, item icons from the PokeAPI sprites repository and Smogon's sprites (Showdown).
+Fan-made tool, not affiliated with PokeMMO. Pokémon is © Nintendo, Creatures and Game Freak. Pokémon sprites and item icons from the PokeAPI sprites repository and Smogon's sprites (Showdown).
