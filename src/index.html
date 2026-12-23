@@ -522,6 +522,7 @@
 </div>
 
 <script src="pp.js"></script>
+<script src="movedesc.js"></script>
 <script src="battlelog.js"></script>
 <script src="debuglog.js"></script>
 <script src="calc.js"></script>
@@ -892,7 +893,7 @@ function renderSet(c, pick, idx) {
         const info = dex.moves[norm(m)];
         const type = info ? info[0] : 'Unknown';
         const rev = pick.revealed.some(r => sameMove(r, m)) ? ' revealed' : '';
-        return `<button class="move t-${type}${rev}" data-move="${esc(m)}" data-slot="${idx}" title="${esc(m)} · ${type}${info && info[2] ? ' · ' + info[2] + ' BP' : ''}">${esc(moveLabel(m))}</button>`;
+        return `<button class="move t-${type}${rev}" data-move="${esc(m)}" data-slot="${idx}" title="${moveTip(m, `${m} · ${type}${info && info[2] ? ' · ' + info[2] + ' BP' : ''}`)}">${esc(moveLabel(m))}</button>`;
     }).join('');
 
     return `<div class="${cls.join(' ')}" data-set="${s.set_id}" data-slot="${idx}">
@@ -1388,7 +1389,7 @@ function memberCard(m, i) {
         const mv = (m.moves[k] || '').trim();
         if (!mv) return `<span class="move blank">—</span>`;
         const info = dex.moves[norm(mv)];
-        return `<span class="move t-${info ? info[0] : 'Unknown'}" title="${esc(mv)}">${esc(moveLabel(mv))}</span>`;
+        return `<span class="move t-${info ? info[0] : 'Unknown'}" title="${moveTip(mv)}">${esc(moveLabel(mv))}</span>`;
     }).join('');
     const click = !DISPLAY && state.facility === 'factory' ? ` click" data-rental="${i}" title="Click to swap this rental` : '';
     const inCalc = !DISPLAY && state.showCalc && i === Math.min(state.calc.mine, Math.max(0, resolveTeam().length - 1)) ? ' in-calc' : '';
@@ -2417,6 +2418,8 @@ function speedPill(data, otherSpe) {
 const PP_CALLERS = new Set(['sleeptalk', 'assist', 'metronome', 'mirrormove', 'copycat', 'mefirst', 'naturepower']);
 const ppKey = m => { const k = moveKey(m); return k.startsWith('hiddenpower') || /^hp(bug|dark|dragon|electric|fighting|fire|flying|ghost|grass|ground|ice|poison|psychic|rock|steel|water)$/.test(k) ? 'hiddenpower' : k; };
 const basePP = m => { const P = window.MOVE_PP || {}; return P[ppKey(m)] || P[norm(m)] || null; };
+// A move's tooltip: the given first line, then what the move does (if there's a description for it)
+const moveTip = (m, line = m) => { const D = window.MOVE_DESC || {}, d = D[ppKey(m)] || D[norm(m)]; return esc(d ? `${line}\n${d}` : line); };
 function countPP(pick, move) {
     if (pick.ppCalling) { pick.ppCalling = false; return; }       // the move Sleep Talk & co. called uses no PP
     const k = ppKey(move);
@@ -2442,7 +2445,7 @@ function calcColumn(side, data, sel, otherSpe) {
                   : `<span class="cc-pct${m.ko ? ' ko' : ''}">${fmtPct(m.lo)} – ${fmtPct(m.hi)}%${tag ? ` <small>${tag}</small>` : ''}</span>`;
         const pp = m.pp ? `<span class="cc-pp${m.pp.left === 0 ? ' out' : m.pp.left / m.pp.max <= 0.25 ? ' low' : ''}" title="PP left this battle">${m.pp.left}/${m.pp.max} PP</span>` : '';
         if (pp) pct = pct.replace(/<\/span>$/, `${pp}</span>`);
-        return `<span class="${cls}" data-cside="${side}" data-ci="${i}" title="${esc(m.name)}">${esc(moveLabel(m.name))}</span>${pct}`;
+        return `<span class="${cls}" data-cside="${side}" data-ci="${i}" title="${moveTip(m.name)}">${esc(moveLabel(m.name))}</span>${pct}`;
     }).join('');
     return `<div class="cc-col"><h4><span class="nm">${esc(data.name)}'s moves</span>${speedPill(data, otherSpe)}</h4><div class="cc-list">${rows}</div></div>`;
 }
