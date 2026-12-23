@@ -168,6 +168,8 @@
         .facts { margin: 4px auto 0; max-width: 118px; font-size: 11px; line-height: 1.3; color: var(--muted); text-align: center; }
         .facts b { color: var(--accent); font-weight: 600; }
         .partial { margin: 6px auto 0; max-width: 112px; font-size: 11.5px; line-height: 1.3; color: var(--accent); }
+        .partial.off { color: var(--muted); }
+        .chips .divider { flex-basis: 100%; padding: 4px 2px 0; font-size: 12px; color: var(--muted); }
         .set.locked { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
         .set.out { opacity: .28; }
         /* Shift+click: ruled out by hand */
@@ -187,6 +189,15 @@
         .set-sub span { overflow: hidden; text-overflow: ellipsis; }
         .set-sub .item { color: var(--ink); }
         .set-sub .ab { color: var(--warn); text-align: right; }
+        /* Click the item or ability once you've seen it, like a move */
+        .seen { border: 0; background: none; padding: 0; margin: 0; cursor: pointer; font: inherit; color: inherit; border-radius: 4px; min-width: 0; }
+        .seen:hover { background: var(--surface-3); }
+        .seen.on { box-shadow: 0 0 0 1.5px var(--ink) inset; }
+        .seen-item { display: inline-flex; align-items: center; flex: none; max-width: 45%; }
+        .seen-item .item-icon { margin: 0; }
+        .seen-item .item-name { max-width: 100%; padding: 2px 4px; }
+        .set-sub .seen-ab { padding: 1px 5px; margin-right: -2px; overflow: hidden; text-overflow: ellipsis; }
+        body.display .seen { cursor: default; background: none; }
         .set-sub .iv { margin-left: auto; flex: none; color: var(--faint); }
         .unk { color: var(--faint); font-style: italic; }
         .moves { display: grid; gap: 3px; }
@@ -226,6 +237,7 @@
         .set.tm .set-top { min-height: 42px; margin-bottom: 2px; }
         .tm-sprite { position: relative; width: 44px; height: 42px; flex: none; margin: -4px -2px -4px -4px; }
         .tm-sprite img.mon-img { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; transform: translate(-50%, -50%); image-rendering: pixelated; }
+        .tm-lv { flex: none; font-weight: 700; color: var(--accent); }
         .tm-name { font-weight: 700; font-size: 16px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
         .set.tm .move { cursor: default; }
         .set.tm.empty { display: flex; align-items: center; justify-content: center; min-height: 140px; border-style: dashed; background: none; color: var(--faint); cursor: pointer; font-size: 13px; }
@@ -503,7 +515,7 @@
 
     <div class="picker" id="picker">
         <div class="picker-top">
-            <div class="search"><input id="monInput" placeholder="Add Pokémon…" autocomplete="off" spellcheck="false"></div>
+            <div class="search"><input id="monInput" placeholder="Add any Pokémon…" autocomplete="off" spellcheck="false"></div>
             <span class="hint" id="pickerHint"></span>
         </div>
         <div class="chips" id="chips"></div>
@@ -753,16 +765,20 @@ async function init() {
 // ============================================================
 // Which sets can the opponent's species be running?
 // Returns [{ set } | { missing: setId } | { unidentified: true }]
+// A Pokémon that isn't in this trainer's pool (or this Factory round) gets all its sets, with .offPool = true
 // ============================================================
 function candidates(species) {
     const all = setsBySpecies.get(species) || [];
+    const offPool = () => Object.assign(all.map(set => ({ set })), { offPool: true });
     if (state.facility === 'factory') {
         const tiers = FACTORY_ROUNDS[state.level][Math.min(state.round, FACTORY_MAX_ROUND) - 1];
-        return all.filter(s => tiers.includes(s.ivs)).map(set => ({ set }));
+        const now = all.filter(s => tiers.includes(s.ivs)).map(set => ({ set }));
+        return now.length ? now : offPool();
     }
     const ts = currentTrainers();
     if (!ts.length) return all.map(set => ({ set }));
     const entries = ts.flatMap(t => t.pokemon_pool).filter(e => e.pokemon === species);
+    if (!entries.length) return offPool();
     const ids = [...new Set(entries.flatMap(e => e.sets))].sort((a, b) => a - b);
     const out = ids.map(id => {
         const set = all.find(s => s.set_id === id);
@@ -859,11 +875,11 @@ function setFitWhy(set, pick) {
     if ((pick.excluded || []).includes(set.set_id)) return ['out', 'ruled out by hand'];
     const revealed = pick.revealed || [];
     // A seen item rules out sets known to hold something else (and sets with no scouted item stay possible)
-    if (pick.item && set.item && norm(set.item) !== norm(pick.item)) return ['out', `holds ${set.item}, log showed ${pick.item}`];
+    if (pick.item && set.item && norm(set.item) !== norm(pick.item)) return ['out', `holds ${set.item}, saw ${pick.item}`];
     // A seen item wins over an earlier "no X" for the same item (the log order can fool a check)
     if (set.item && !(pick.item && norm(pick.item) === norm(set.item)) && (pick.noItem || []).some(i => norm(i) === norm(set.item))) return ['out', `log ruled out ${set.item}`];
-    if (pick.ability && set.ability && norm(set.ability) !== norm(pick.ability)) return ['out', `has ${set.ability}, log showed ${pick.ability}`];
-    if (set.ability && (pick.noAbility || []).some(a => norm(a) === norm(set.ability))) return ['out', `log ruled out ${set.ability}`];
+    if (pick.ability && set.ability && norm(set.ability) !== norm(pick.ability)) return ['out', `has ${set.ability}, saw ${pick.ability}`];
+    if (set.ability && !(pick.ability && norm(pick.ability) === norm(set.ability)) && (pick.noAbility || []).some(a => norm(a) === norm(set.ability))) return ['out', `log ruled out ${set.ability}`];
     if (!revealed.length) return ['', ''];
     const known = set.moves.filter(m => m && m.trim());
     const missing = revealed.filter(m => !known.some(k => sameMove(m, k)));
@@ -898,10 +914,10 @@ function renderSet(c, pick, idx) {
     }).join('');
 
     return `<div class="${cls.join(' ')}" data-set="${s.set_id}" data-slot="${idx}">
-        <div class="set-top">${itemIcon(s.item)}<span class="no">${s.set_id}</span><span class="ev">${evLabel(s.evs)}</span></div>
+        <div class="set-top">${s.item ? `<button class="seen seen-item${pick.item && norm(pick.item) === norm(s.item) ? ' on' : ''}" data-seen="item" data-value="${esc(s.item)}" data-slot="${idx}" title="${esc(s.item)}">${itemIcon(s.item)}</button>` : itemIcon(s.item)}<span class="no">${s.set_id}</span><span class="ev">${evLabel(s.evs)}</span></div>
         <div class="set-sub">
             <span class="${s.nature ? '' : 'unk'}">${esc(s.nature || 'Nature ?')}</span>
-            <span class="${s.ability ? 'ab' : 'unk'}">${esc(s.ability || 'Ability ?')}</span>
+            ${s.ability ? `<button class="seen seen-ab ab${pick.ability && norm(pick.ability) === norm(s.ability) ? ' on' : ''}" data-seen="ability" data-value="${esc(s.ability)}" data-slot="${idx}">${esc(s.ability)}</button>` : '<span class="unk">Ability ?</span>'}
         </div>
         <div class="moves">${moves}</div>
     </div>`;
@@ -922,7 +938,7 @@ function renderSlot(pick, idx) {
     // "Carries 2 of these 8": the dashed tiles are the 31 IV sets it could be
     const partial = cands.partial && cands.partial.of
         ? `<div class="partial" title="This trainer has ${cands.partial.carries} of these ${cands.partial.of} sets; which ones isn't known yet">Carries ${cands.partial.carries} of the ${cands.partial.of} dashed sets</div>`
-        : '';
+        : cands.offPool ? `<div class="partial off">Not in this ${state.facility === 'factory' ? 'round' : 'pool'}: all its sets</div>` : '';
     const tiles = cands.length
         ? cands.map(c => renderSet(c, pick, idx)).join('')
         : `<div class="set ghost">No sets for this Pokémon in this ${state.facility === 'factory' ? 'round' : 'pool'}</div>`;
@@ -955,7 +971,7 @@ function factsLine(pick) {
     if (other.length) bits.push('no ' + other.map(esc).join(' / '));
     const ex = (pick.excluded || []).filter(id => shown.some(s => s.set_id === id));
     if (ex.length) bits.push(`set ${ex.join(', ')} ruled out by hand`);
-    return bits.length ? `<div class="facts" title="Worked out from the battle log">${bits.join(' · ')}</div>` : '';
+    return bits.length ? `<div class="facts" title="Known so far">${bits.join(' · ')}</div>` : '';
 }
 
 function renderHead() {
@@ -984,27 +1000,39 @@ function renderPicker() {
     if (DISPLAY) return;
     const chips = document.getElementById('chips');
     const hint = document.getElementById('pickerHint');
-    if (usesTrainers() && !currentTrainer()) {
-        chips.innerHTML = `<div class="empty">Type the opponent's name above to see their pool.</div>`;
-        hint.textContent = '';
+    const q = norm(document.getElementById('monInput').value);
+    const noTrainer = usesTrainers() && !currentTrainer();
+    if (noTrainer && !q) {
+        chips.innerHTML = `<div class="empty">Type the opponent's name above to see their pool, or any Pokémon's name here.</div>`;
+        hint.textContent = state.picks.length ? `${state.picks.length}/${slotCount()} picked` : '';
         return;
     }
-    const q = norm(document.getElementById('monInput').value);
     let list = pickerSpecies();
     const total = list.length;
-    if (q) list = list.filter(x => norm(x.species).includes(q));
+    // While typing, Pokémon outside the pool are offered too, after the ones in it
+    let others = [];
+    if (q) {
+        const inPool = new Set(list.map(x => x.species));
+        const rank = sp => norm(sp).startsWith(q) ? 0 : 1;
+        others = [...setsBySpecies].filter(([sp]) => !inPool.has(sp) && norm(sp).includes(q)).map(([species, l]) => ({ species, n: l.length }))
+            .sort((a, b) => rank(a.species) - rank(b.species) || a.species.localeCompare(b.species)).slice(0, 40);
+        list = list.filter(x => norm(x.species).includes(q));
+    }
     // Factory pools are big: only show chips once you start typing, unless the pool is small
     const tooMany = state.facility === 'factory' && !q && list.length > 60;
     const picked = new Set(state.picks.map(p => p.species));
-    hint.textContent = `${state.picks.length}/${slotCount()} picked · ${total} species${usesTrainers() ? ' in pool' : ' this round'}`;
-    chips.innerHTML = tooMany
-        ? `<div class="empty">${total} species can appear this round. Type a name to find one.</div>`
-        : list.map((x, i) => {
-            const id = spriteId(x.species);
-            return `<button class="chip${picked.has(x.species) ? ' picked' : ''}${q && i === 0 ? ' active' : ''}" data-species="${esc(x.species)}">
+    hint.textContent = `${state.picks.length}/${slotCount()} picked${noTrainer ? '' : ` · ${total} species${usesTrainers() ? ' in pool' : ' this round'}`}`;
+    const chip = (x, active) => {
+        const id = spriteId(x.species);
+        return `<button class="chip${picked.has(x.species) ? ' picked' : ''}${active ? ' active' : ''}" data-species="${esc(x.species)}">
                 ${id ? `<img src="${SPRITE(id)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : ''}
                 ${esc(x.species)}<span class="n">${x.n}</span></button>`;
-        }).join('') || `<div class="empty">No match.</div>`;
+    };
+    chips.innerHTML = tooMany
+        ? `<div class="empty">${total} species can appear this round. Type a name to find one.</div>`
+        : list.map((x, i) => chip(x, q && i === 0)).join('')
+          + (others.length && !noTrainer ? `<div class="divider">Not in this ${usesTrainers() ? 'pool' : 'round'}</div>` : '')
+          + others.map((x, i) => chip(x, !list.length && i === 0)).join('') || `<div class="empty">No match.</div>`;
 }
 
 let calcMark = null;   // which set tile the calc is using (outlined in the app)
@@ -1026,10 +1054,10 @@ function renderSlots() {
 function renderNote() {
     const note = document.getElementById('note');
     if (state.facility === 'factory') {
-        note.textContent = 'Factory round → IV mapping is reported, not fully confirmed in-game (Lv 100 especially). Click a move to mark it revealed; click a set to lock it.';
+        note.textContent = 'Factory round → IV mapping is reported, not fully confirmed in-game (Lv 100 especially). Click a move, item or ability to mark it as seen; click a set to lock it.';
     } else {
         note.textContent = currentTrainers().length
-            ? 'Set assignments come from the Emerald carry-over and are unconfirmed unless scouted. Click a move to mark it revealed; click a set to lock it.'
+            ? 'Set assignments come from the Emerald carry-over and are unconfirmed unless scouted. Click a move, item or ability to mark it as seen; click a set to lock it.'
             : '';
     }
 }
@@ -1169,6 +1197,15 @@ function wireControls() {
             // Clicking a marked move unmarks it (also a plain "Hidden Power" from the log shown on a typed one)
             if (pick.revealed.some(r => sameMove(r, m))) pick.revealed = pick.revealed.filter(r => !sameMove(r, m));
             else pick.revealed.push(m);
+            commit();
+            return;
+        }
+        // Item or ability seen: same fields auto mode fills in, so either one can correct the other
+        const seen = e.target.closest('[data-seen]');
+        if (seen) {
+            const pick = state.picks[+seen.dataset.slot];
+            const field = seen.dataset.seen, v = seen.dataset.value;
+            pick[field] = pick[field] && norm(pick[field]) === norm(v) ? null : v;
             commit();
             return;
         }
@@ -1337,10 +1374,15 @@ function parseShowdown(text) {
         head = head.replace(/\s*\((M|F)\)\s*$/, '').trim();
         const named = head.match(/\(([^()]+)\)\s*$/);           // "Nickname (Species)"
         const mon = { species: (named ? named[1] : head).trim(), nickname: named ? head.slice(0, named.index).trim() : null,
-                      item: item ? item.trim() : null, ability: null, nature: null, moves: [], evs: null, ivs: null };
+                      item: item ? item.trim() : null, level: null, ability: null, nature: null, moves: [], evs: null, ivs: null };
         for (const l of lines.slice(1)) {
             if (l.startsWith('-')) mon.moves.push(l.replace(/^-\s*/, '').trim());
             else if (/^Ability:/i.test(l)) mon.ability = l.slice(l.indexOf(':') + 1).trim();
+            else if (/^Level:/i.test(l)) {
+                // 50 and 100 follow the Lv 50 / Lv 100 switch; any other level (a Lv 1 Endeavor user) is kept
+                const n = parseInt(l.slice(6), 10);
+                if (n >= 1 && n < 100 && n !== 50) mon.level = n;
+            }
             else if (/\sNature$/i.test(l)) mon.nature = l.replace(/\s+Nature$/i, '').trim();
             else if (/^(EVs|IVs):/i.test(l)) {
                 // EVs default to 0, IVs to 31
@@ -1400,7 +1442,7 @@ function memberCard(m, i) {
             ${itemIcon(m.item)}
             <span class="tm-name">${esc(m.species)}</span>
         </div>
-        <div class="set-sub"><span class="${m.ability ? 'ab' : 'unk'}">${esc(m.ability || 'Ability ?')}</span></div>
+        <div class="set-sub"><span class="${m.ability ? 'ab' : 'unk'}">${esc(m.ability || 'Ability ?')}</span>${m.level ? `<span class="tm-lv">Lv ${m.level}</span>` : ''}</div>
         <div class="moves">${moves}</div>
     </div>`;
 }
@@ -2251,6 +2293,7 @@ function calcSource(side, src) {
     const moves = [0, 1, 2, 3].map(i => e.moves && e.moves[i] != null ? e.moves[i] : ((src.moves || [])[i] || ''));
     return {
         species: src.species || src.pokemon,
+        level: src.level || state.level,
         nature: e.nature !== undefined ? e.nature : src.nature,
         item: e.item !== undefined ? e.item : src.item,
         ability: e.ability !== undefined ? e.ability : src.ability,
@@ -2269,7 +2312,7 @@ function calcSource(side, src) {
 function calcPokemon(s, side, notes, label, foe) {
     const C = window.Calc, gen = calcGen();
     const c = state.calc;
-    const opts = { level: state.level, nature: s.nature || 'Hardy', evs: s.evs, ivs: s.ivs, boosts: (c.boosts || {})[side] || {} };
+    const opts = { level: s.level, nature: s.nature || 'Hardy', evs: s.evs, ivs: s.ivs, boosts: (c.boosts || {})[side] || {} };
     if (s.status) opts.status = s.status;
     if (foe && !s.nature) notes.push(`${label}: nature unscouted (neutral used)`);
     if (s.item) {

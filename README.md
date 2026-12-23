@@ -22,6 +22,8 @@ When a new version is out, an **Update** button appears in the top bar.
 2. Type the opponent's name (or class, or trainer number) and press Enter. In Multi / Co-op pick both opponents, one after the other.
 3. Click the Pokémon they send out, or type its name in *Add Pokémon…* and press Enter.
    Each row shows only the sets that trainer can bring.
+   Typing also finds Pokémon outside the trainer's pool (or with no trainer picked), with all their sets: handy for trying
+   matchups in the damage calc.
 
 **Battle Factory**
 1. Pick **Lv 50** or **Lv 100** and the round (press **+** after each win).
@@ -36,6 +38,8 @@ When a new version is out, an **Update** button appears in the top bar.
 - **Hover a move** to see what it does. Descriptions are Gen 5 texts from [Pokémon Showdown](https://github.com/smogon/pokemon-showdown), via [@pkmn/dex](https://www.npmjs.com/package/@pkmn/dex).
 - **Click a set** to lock it in once you know which one it is.
 - **Shift+click a set** to rule it out by hand: it greys out (OBS too). Shift+click it again to bring it back.
+- **Click an item icon or an ability** when you see it, same as a move: sets with a different one fade out. Click it again
+  to undo. Sets whose item or ability isn't scouted stay.
 - **Esc** or **Clear** starts the next battle.
 
 **Auto mode** (fills everything in for you)
@@ -89,6 +93,8 @@ When a new version is out, an **Update** button appears in the top bar.
   in the same format. Save as many teams as you like and pick one from the dropdown. Singles shows the first 3, doubles the first 4, Multi / Co-op the first 2.
 - **Factory:** click **+ Add rental**, type the Pokémon and pick the set you rented (this round's sets come first).
   Click a rental to swap it after a battle.
+- **Levels:** a Pokémon with `Level: 50`, `Level: 100` or no level follows the Lv 50 / Lv 100 switch. Any other level
+  (`Level: 1`) is kept, shown on its tile and used in the calc.
 - Teams are saved on your PC. Use the main-game item names (as in Showdown); every held item has an icon.
 
 **OBS (streaming)**
