@@ -9,6 +9,7 @@ const { Dex } = require('@pkmn/dex');
 // Where PokeMMO's effect differs from Showdown's Gen 5 text, put the right text here:
 //   movekey: 'What it does in PokeMMO.'
 const POKEMMO = {
+    blizzard: "10% chance to freeze foe(s). Can't miss in Snow.",
     batonpass: 'User switches, passing some effects but no stat boosts.',
     conversion: "Changes user's type to match its first move.",
     healingwish: 'User faints. Heals the next Pokémon sent in, or waits if it has full HP.',
