@@ -257,4 +257,15 @@ test('White Herb without the glyph, and on our side', () => {
         [{ type: 'statsRestored', foe: true, name: 'Kingdra' }, { type: 'statsRestored', foe: false, name: 'Salamence' }]);
 });
 
+// ---------------------------------------------------------------- move descriptions
+test('move descriptions: keys and texts are well formed, older spellings included', () => {
+    global.window = {};
+    require('../src/movedesc.js');
+    for (const [key, text] of Object.entries(window.MOVE_DESC)) {
+        assert(/^[a-z0-9]+$/.test(key), key);
+        assert(typeof text === 'string' && text.trim(), key);
+    }
+    for (const key of ['suckerpunch', 'willowisp', 'hiddenpower', 'highjumpkick', 'faintattack', 'smellingsalts']) assert(window.MOVE_DESC[key], key);
+});
+
 console.log(`\n${n} passed`);
