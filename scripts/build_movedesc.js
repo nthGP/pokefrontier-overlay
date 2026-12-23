@@ -9,6 +9,16 @@ const { Dex } = require('@pkmn/dex');
 // Where PokeMMO's effect differs from Showdown's Gen 5 text, put the right text here:
 //   movekey: 'What it does in PokeMMO.'
 const POKEMMO = {
+    batonpass: 'User switches, passing some effects but no stat boosts.',
+    conversion: "Changes user's type to match its first move.",
+    healingwish: 'User faints. Heals the next Pokémon sent in, or waits if it has full HP.',
+    howl: "Raises the Attack of the user's team.",
+    mirrormove: 'Copies the last damaging move that hit the user.',
+    mudsport: 'Halves the power of Electric-type moves.',
+    rapidspin: 'Frees user from hazards, binding, Leech Seed. Raises Speed.',
+    struggle: 'User takes recoil, which grows with each use in PvE.',
+    teleport: 'User switches out.',
+    watersport: 'Halves the power of Fire-type moves.',
 };
 
 global.window = {};
