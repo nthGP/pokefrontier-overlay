@@ -549,8 +549,9 @@ const appWindow = TAURI ? TAURI.window.getCurrentWindow() : null;
 // at once and the first good answer wins. The footer doesn't say which one answered.
 const SITE_HOSTS = ['pokefrontier.egpr.cloud', 'pokefrontier.garcia-eduard64.workers.dev'];
 const RELEASES_API = 'https://api.github.com/repos/nthGP/pokefrontier-overlay/releases/latest';
-// Gen 1-4 Pokémon use Diamond/Pearl sprites; Gen 5 ones (id > 493) use Black/White
-const SPRITE = id => `https://veekun.com/dex/media/pokemon/main-sprites/${id > 493 ? 'black-white' : 'diamond-pearl'}/${id}.png`;
+// Sprites are bundled in sprites/ (Gen 1-4: Diamond/Pearl, Gen 5 (id > 493): Black/White, from PokeAPI).
+// They used to load from veekun.com, which stopped answering on 2026-12-16, so uncached sprites vanished.
+const SPRITE = id => `sprites/${id}.png`;
 
 // Battle Tower: IVs are fixed by trainer number
 const TOWER_TIERS = [[100, 9], [120, 12], [140, 15], [160, 18], [180, 21], [200, 25], [220, 28], [300, 31]];
