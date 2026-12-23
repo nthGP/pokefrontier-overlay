@@ -35,6 +35,7 @@ When a new version is out, an **Update** button appears in the top bar.
   The log only says "Hidden Power", so it matches any Hidden Power on a set; clicking a typed one (Hidden Power Fire)
   keeps only that type (and sets whose Hidden Power type isn't scouted). Spelling differences between the game and the
   sheet (ThunderPunch / Thunder Punch, Selfdestruct / Self-Destruct, Hi Jump Kick / High Jump Kick) don't matter.
+- **Hover a move** to see what it does. Descriptions are Gen 5 texts from [Pokémon Showdown](https://github.com/smogon/pokemon-showdown), via [@pkmn/dex](https://www.npmjs.com/package/@pkmn/dex).
 - **Click a set** to lock it in once you know which one it is.
 - **Shift+click a set** to rule it out by hand: it greys out (OBS too). Shift+click it again to bring it back.
 - **Click an item icon or an ability** when you see it, same as a move: sets with a different one fade out. Click it again
@@ -169,4 +170,4 @@ engine built into Windows and shows `src/index.html`. All the features are in th
 Building locally needs [Node.js](https://nodejs.org) and [Rust](https://rustup.rs): `npm install`, then `npm run dev`
 (opens the app) or `npm run build` (makes the installer in `src-tauri/target/release/bundle/nsis/`).
 
-Fan-made tool, not affiliated with PokeMMO. Pokémon is © Nintendo, Creatures and Game Freak. Pokémon sprites from veekun, item icons from the PokeAPI sprites repository and Smogon's sprites (Showdown).
+Fan-made tool, not affiliated with PokeMMO. Pokémon is © Nintendo, Creatures and Game Freak. Pokémon sprites and item icons from the PokeAPI sprites repository and Smogon's sprites (Showdown).
