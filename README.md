@@ -121,7 +121,7 @@ When a new version is out, an **Update** button appears in the top bar.
 - **Ctrl+click** one of the opponent's set tiles to put that set in the calc, and **Ctrl+click** one of your team to
   put it on your side. The tiles in the calc get a dashed outline. You can also pick both from the dropdowns.
 - Both move lists show the damage range and each side's speed; click any move to see its full calc and every roll.
-- Each side can be edited like any damage calc: nature, item, ability, status (burn, paralysis…), HP %, level, IVs, EVs,
+- Each side can be edited like any damage calc: nature, item, ability, status (burn, paralysis…), HP %, IVs, EVs,
   boosts, the moves themselves, hits for multi-hit moves (Icicle Spear, Rock Blast…), crit per move, and that side's
   Reflect, Light Screen, Stealth Rock, Spikes, Tailwind, Protect (and Helping Hand / Friend Guard in Doubles).
   Weather and Gravity are at the top. The Stat column shows the real stat; speed includes Choice Scarf, paralysis,

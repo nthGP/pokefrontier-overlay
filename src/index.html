@@ -2291,7 +2291,7 @@ function calcSource(side, src) {
     const moves = [0, 1, 2, 3].map(i => e.moves && e.moves[i] != null ? e.moves[i] : ((src.moves || [])[i] || ''));
     return {
         species: src.species || src.pokemon,
-        level: e.level || src.level || state.level,
+        level: src.level || state.level,
         nature: e.nature !== undefined ? e.nature : src.nature,
         item: e.item !== undefined ? e.item : src.item,
         ability: e.ability !== undefined ? e.ability : src.ability,
@@ -2552,7 +2552,6 @@ function calcEditor(side, s, mon, spe, header) {
             <label>Ability<input type="text" list="ccAbilities" data-ability="${side}" value="${esc(s.ability || '')}" placeholder="${side === 'foe' ? 'Unscouted' : ''}" spellcheck="false"></label>
             <label>Status<select data-status="${side}">${STATUSES.map(([v, l]) => `<option value="${v}"${v === s.status ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
             <label>HP %<input type="text" inputmode="numeric" data-hp="${side}" value="${(c.hp || {})[side] || 100}"></label>
-            <label>Level<input type="text" inputmode="numeric" data-level="${side}" value="${s.level}"></label>
         </div>
         <table class="cc-stats"><tr><th></th><th>Base</th><th>IV</th><th>EV</th><th>Boost</th><th>Stat</th></tr>${rows}
             <tr><td colspan="6" class="cc-evsum${evTotal > 510 ? ' over' : ''}">EVs ${evTotal}/510</td></tr></table>
@@ -2646,11 +2645,6 @@ function wireCalc() {
         if (d.hp) return set({ hp: { ...c().hp, [d.hp]: num(t.value, 1, 100) || 100 } });
         if (d.ev) { const [side, k] = d.ev.split('.'); return edit(side, x => { x.evs = { ...(x.evs || {}), [k]: num(t.value, 0, 255) }; }); }
         if (d.iv) { const [side, k] = d.iv.split('.'); return edit(side, x => { x.ivs = { ...(x.ivs || {}), [k]: num(t.value, 0, 31) }; }); }
-        // Empty, or the level it already has: back to following the team / the Lv 50-100 switch
-        if (d.level) return edit(d.level, (x, s) => {
-            const n = num(t.value, 0, 100);
-            if (!n || n === (s.orig.level || state.level)) delete x.level; else x.level = n;
-        });
         if (d.nature) return edit(d.nature, x => { x.nature = t.value || null; });
         if (d.item) return edit(d.item, x => { x.item = t.value.trim() || null; });
         if (d.ability) return edit(d.ability, x => { x.ability = t.value.trim() || null; });
